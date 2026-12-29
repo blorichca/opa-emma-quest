@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+source_pdfs/
+scripts/
+server.mjs
+firebase.json
+.firebase/
+assets/pages/cover-front.png
+assets/pages/page-03-starchart.png

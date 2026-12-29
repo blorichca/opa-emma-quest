@@ -1,0 +1,17 @@
+{
+  "name": "Opa & Emma: Fun & Learn Quest!",
+  "short_name": "Opa & Emma",
+  "description": "Mobile adventure game & smart coloring studio for kids ages 4 to 8!",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#311068",
+  "theme_color": "#6D28D9",
+  "icons": [
+    {
+      "src": "assets/pages/mascot-duo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

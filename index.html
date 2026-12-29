@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#4C1D95" />
+  <meta name="description" content="Play 10 interactive Opa &amp; Emma mini-games, paint with Stay-in-Lines magic crayons, collect stickers, and earn your Champion Certificate!" />
+  <meta property="og:title" content="Opa &amp; Emma: Fun &amp; Learn Quest! (Playtest)" />
+  <meta property="og:description" content="Tap to play 10 interactive activity levels and smart coloring pages for ages 4–8!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/pages/mascot-duo.png" />
+  <link rel="icon" type="image/png" href="assets/pages/mascot-duo.png" />
+  <link rel="apple-touch-icon" href="assets/pages/mascot-duo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Opa &amp; Emma: Fun &amp; Learn Quest!</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Desktop Preview Toolbar (hidden automatically on real mobile phones!) -->
+  <div class="desktop-preview-bar">
+    <span class="preview-badge">📱 Mobile Video-Game Edition</span>
+    <button id="toggle-device-size-btn" class="preview-toggle-btn">📟 Switch to Tablet Width</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE PHONE GAME SHELL (100dvh full-screen on mobile, phone bezel on Mac) -->
+  <!-- ===================================================================== -->
+  <div id="phone-shell" class="phone-shell">
+    <!-- 60fps Particle, Trail & Floating Score FX Canvas -->
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 0: ARCADE TITLE SPLASH                                       -->
+    <!-- =================================================================== -->
+    <section id="screen-splash" class="game-screen splash-screen">
+      <div class="floating-deco deco-1">⭐</div>
+      <div class="floating-deco deco-2">🖍️</div>
+      <div class="floating-deco deco-3">🧩</div>
+      <div class="floating-deco deco-4">🌈</div>
+
+      <div class="splash-logo-pill">✨ AGES 4 TO 8 · MOBILE GAME ✨</div>
+      <h1 class="splash-title">
+        <span class="title-top">Opa &amp; Emma</span>
+        <span class="title-main">FUN &amp; LEARN<br/>QUEST!</span>
+      </h1>
+
+      <div class="splash-hero-art">
+        <div class="hero-glow-ring"></div>
+        <img src="assets/pages/mascot-duo.png" alt="Opa and Emma" class="splash-mascot-img" />
+      </div>
+
+      <button id="splash-play-btn" class="giant-play-btn">
+        <span class="play-triangle">▶</span> PLAY!
+      </button>
+      <button id="splash-reset-btn" class="splash-reset-btn hidden">
+        🔄 New Tester · Reset Progress
+      </button>
+      <p class="splash-sub">10 Action Levels · Smart Coloring · Stickers!</p>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: MAIN HUB (WINDING QUEST MAP / STICKERS / TROPHY)          -->
+    <!-- =================================================================== -->
+    <section id="screen-hub" class="game-screen hub-screen hidden">
+      <!-- Top Persistent Mobile Game HUD -->
+      <header class="mobile-hud-top">
+        <div class="hud-stat-pill gold">
+          <span>⭐</span>
+          <span id="hud-stars-count">0/30</span>
+        </div>
+        <div class="hud-stat-pill coin">
+          <span>🪙</span>
+          <span id="hud-coins-count">0</span>
+        </div>
+        <div class="hud-audio-btns">
+          <button id="hub-tester-btn" class="hud-tester-pill" title="New Tester / Reset Progress">🔄 New</button>
+          <button id="music-toggle-btn" class="hud-icon-btn" title="Background Music">🎵</button>
+          <button id="sfx-toggle-btn" class="hud-icon-btn" title="Sound & Voice">🔊</button>
+        </div>
+      </header>
+
+      <!-- TAB A: WINDING S-CURVE ADVENTURE WORLD MAP -->
+      <div id="tab-quest" class="hub-tab-body map-scroll-area">
+        <div id="quest-worlds-container" class="quest-worlds-container"></div>
+      </div>
+
+      <!-- TAB B: COLLECTIBLE STICKER ALBUM -->
+      <div id="tab-stickers" class="hub-tab-body sticker-scroll-area hidden">
+        <div class="album-header-card">
+          <h2>📒 My Sticker Album</h2>
+          <p>Beat stages and paint pictures to collect all 11 shiny Opa &amp; Emma stickers!</p>
+        </div>
+        <div id="stickers-grid" class="stickers-grid"></div>
+      </div>
+
+      <!-- TAB C: CHAMPION TROPHY & CERTIFICATE -->
+      <div id="tab-trophy" class="hub-tab-body trophy-scroll-area hidden">
+        <div class="album-header-card">
+          <h2>🏆 Champion Trophy Room</h2>
+          <p>Type your name on your official Opa &amp; Emma certificate!</p>
+          <div class="trophy-input-wrap">
+            <input id="kid-name-input" type="text" maxlength="22" placeholder="Your Name..." class="mobile-name-input" />
+            <button id="download-cert-btn" class="save-cert-btn">📸 Save</button>
+          </div>
+        </div>
+        <div class="mobile-cert-card">
+          <canvas id="cert-canvas" width="1100" height="1424"></canvas>
+        </div>
+      </div>
+
+      <!-- Bottom Sticky Mobile Tab Bar -->
+      <nav class="mobile-tabbar">
+        <button class="tabbar-btn active" data-tab="quest">
+          <span class="tab-ico">🗺️</span>
+          <span>Quest</span>
+        </button>
+        <button class="tabbar-btn" id="quick-artpad-btn" data-tab="artpad">
+          <span class="tab-ico">🎨</span>
+          <span>Art Pad</span>
+        </button>
+        <button class="tabbar-btn" data-tab="stickers">
+          <span class="tab-ico">📒</span>
+          <span>Stickers</span>
+        </button>
+        <button class="tabbar-btn" data-tab="trophy">
+          <span class="tab-ico">🏆</span>
+          <span>Trophy</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: LIVE ACTION GAMEPLAY & SMART PAINT ARENA (ZERO SCROLL!)   -->
+    <!-- =================================================================== -->
+    <section id="screen-arena" class="game-screen arena-screen hidden">
+      <!-- Top Arena HUD: Home, Animated Liquid XP Bar, Combo Streak & Score -->
+      <header class="arena-topbar">
+        <button id="arena-exit-btn" class="arena-round-btn" title="Back to Map">🏠</button>
+
+        <div class="xp-bar-track">
+          <div id="arena-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          <span id="arena-xp-text" class="xp-bar-label">STAGE 1</span>
+        </div>
+
+        <div id="combo-badge" class="combo-pill">⭐ 0</div>
+      </header>
+
+      <!-- Live Talking Opa & Emma Companion Strip -->
+      <div class="companion-strip">
+        <button id="companion-speak-btn" class="companion-avatar-btn" title="Tap to hear Opa & Emma!">
+          <img src="assets/pages/mascot-duo.png" alt="Opa & Emma" />
+          <span class="speak-mini-badge">🔊</span>
+        </button>
+        <div class="speech-bubble" id="companion-bubble">
+          <span id="companion-text">Slide each glowing orb home!</span>
+        </div>
+      </div>
+
+      <!-- Center Game Viewport (Auto-fitted tightly to action artwork!) -->
+      <div class="arena-stage-wrap">
+        <div id="game-viewport-window" class="game-viewport-window">
+          <div id="page-canvas-stack" class="page-canvas-stack">
+            <canvas id="color-canvas" class="layer-canvas"></canvas>
+            <canvas id="stamp-canvas" class="layer-canvas pointer-none"></canvas>
+            <canvas id="ink-canvas" class="layer-canvas pointer-none"></canvas>
+            <div id="game-overlay" class="game-overlay"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Thumb-Zone Controls: Mode Switcher + Context Game Dock / 3D Crayon Tray -->
+      <footer class="arena-bottom-dock">
+        <div class="mode-pill-bar">
+          <div class="segmented-modes">
+            <button id="mode-play-btn" class="seg-mode-btn active">🎮 GAME</button>
+            <button id="mode-paint-btn" class="seg-mode-btn">🎨 PAINT</button>
+          </div>
+
+          <div id="paint-quick-actions" class="paint-quick-actions hidden">
+            <button id="neat-toggle-pill" class="quick-pill active" title="Stay inside lines">🔒 Neat</button>
+            <button id="undo-pill-btn" class="quick-pill" title="Undo">↩</button>
+            <button id="clear-pill-btn" class="quick-pill" title="Clear paint">🗑️</button>
+            <button id="save-pill-btn" class="quick-pill" title="Save picture">📸</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Mini-Game Thumb Dock (shown in GAME mode) -->
+        <div id="play-context-dock" class="thumb-game-dock"></div>
+
+        <!-- Pop-Up 3D Crayon & Magic Bucket Tray (shown in PAINT mode) -->
+        <div id="paint-crayon-tray" class="paint-crayon-tray hidden">
+          <div class="paint-tools-strip">
+            <button class="m-tool-btn active" data-tool="bucket">🪣 Bucket</button>
+            <button class="m-tool-btn" data-tool="crayon">🖍️ Crayon</button>
+            <button class="m-tool-btn" data-tool="marker">🖊️ Marker</button>
+            <button class="m-tool-btn" data-tool="eraser">🧽 Erase</button>
+          </div>
+          <div id="crayon-carousel" class="crayon-carousel"></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ARCADE 3-STAR VICTORY OVERLAY                                       -->
+    <!-- =================================================================== -->
+    <div id="victory-overlay" class="victory-overlay hidden" role="dialog" aria-modal="true">
+      <div class="victory-card">
+        <div class="victory-ribbon">STAGE COMPLETE!</div>
+
+        <div class="three-stars-row">
+          <span id="v-star-1" class="v-star">⭐</span>
+          <span id="v-star-2" class="v-star big">⭐</span>
+          <span id="v-star-3" class="v-star">⭐</span>
+        </div>
+
+        <div class="victory-rewards-row">
+          <div class="reward-chip">+50 🪙</div>
+          <div id="victory-sticker-chip" class="reward-chip sticker-unlock">
+            <span id="v-sticker-emoji">🏎️</span>
+            <span id="v-sticker-name">New Sticker!</span>
+          </div>
+        </div>
+
+        <p id="victory-cheer-text" class="victory-cheer-text">Opa &amp; Emma are cheering for you!</p>
+
+        <div class="victory-btns-col">
+          <button id="victory-next-btn" class="giant-next-btn">▶ NEXT LEVEL!</button>
+          <div class="victory-sub-btns">
+            <button id="victory-paint-btn" class="sub-arcade-btn">🎨 Paint Picture</button>
+            <button id="victory-map-btn" class="sub-arcade-btn">🗺️ World Map</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- NEW TESTER / RESET PROGRESS & SHARE MODAL                           -->
+    <!-- =================================================================== -->
+    <div id="tester-overlay" class="victory-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tester-modal-title">
+      <div class="victory-card tester-card">
+        <div class="victory-ribbon">🧪 PLAYTEST MENU</div>
+        <h3 id="tester-modal-title" class="tester-modal-title">Ready for a New Tester?</h3>
+        <p id="tester-summary-text" class="tester-summary-text">
+          Current progress: ⭐ 0/30 Stars · 🪙 0 Coins
+        </p>
+
+        <div class="victory-btns-col">
+          <button id="confirm-reset-btn" class="tester-reset-confirm-btn">
+            🔄 Reset Progress for New Tester
+          </button>
+          <button id="share-test-link-btn" class="sub-arcade-btn tester-share-btn">
+            📤 Share / Copy Test Link
+          </button>
+          <button id="cancel-tester-btn" class="sub-arcade-btn">
+            ✖ Keep Current Progress
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
